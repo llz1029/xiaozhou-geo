@@ -58,8 +58,9 @@
 
   /** 站点根目录：依据 js/script.js 的地址推导，兼容多级子目录与 file:// */
   function siteRoot() {
-    var script = document.querySelector('script[src$="js/script.js"]');
-    return new URL("../", script ? script.src : window.location.href);
+    var script = document.querySelector('script[src*="js/script.js"]');
+    var attr = script ? script.getAttribute("src").replace(/js\/script\.js.*$/, "") : "";
+    return new URL(attr || "./", window.location.href);
   }
 
   function prefersHashlessScroll() {
@@ -252,6 +253,49 @@
       goTo(state.index + 1);
     });
 
+    // 触屏左右滑动切换焦点图
+    var touchStartX = 0;
+    var touchStartY = 0;
+    var touchTracking = false;
+    var suppressClickUntil = 0;
+
+    root.addEventListener(
+      "touchstart",
+      function (event) {
+        if (event.touches.length !== 1 || !event.target.closest("[data-slide]")) return;
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+        touchTracking = true;
+      },
+      { passive: true }
+    );
+
+    root.addEventListener(
+      "touchend",
+      function (event) {
+        if (!touchTracking) return;
+        touchTracking = false;
+        var touch = event.changedTouches[0];
+        var dx = touch.clientX - touchStartX;
+        var dy = touch.clientY - touchStartY;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        goTo(state.index + (dx < 0 ? 1 : -1));
+        suppressClickUntil = Date.now() + 400;
+      },
+      { passive: true }
+    );
+
+    // 滑动结束后的合成 click 会打开图上链接，需要拦截一次
+    root.addEventListener(
+      "click",
+      function (event) {
+        if (Date.now() >= suppressClickUntil) return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true
+    );
+
     root.addEventListener("keydown", handleKeydown);
     root.addEventListener("mouseenter", stopAuto);
     root.addEventListener("mouseleave", startAuto);
@@ -411,7 +455,7 @@
       indexState = "loading";
 
       var script = document.createElement("script");
-      script.src = new URL("js/search-index.js", siteRoot()).href;
+      script.src = new URL("js/search-index.js?v=20261214", siteRoot()).href;
       script.onload = function () {
         corpus = buildCorpus();
         indexState = corpus.length ? "ready" : "failed";
@@ -1121,6 +1165,162 @@
   }
 
   /* ============================================================
+   * 11. 移动端 UI
+   *     - 头部搜索展开按钮
+   *     - 底部标签栏（首页 / 景观 / 搜索 / 关于）
+   *     - 景观推荐卡片横向滑动容器
+   * ========================================================== */
+
+  var TAB_ICONS = {
+    home: '<path d="M3.6 10.6 12 3.7l8.4 6.9"/><path d="M5.9 9.6V20h12.2V9.6"/>',
+    landscape: '<path d="m3.5 19 6.2-9.4 4.3 6.6 2.5-3.5L21 19z"/><circle cx="17.2" cy="6.6" r="1.9"/>',
+    search: '<circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.6 4.6"/>',
+    about: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.2"/><circle cx="12" cy="7.9" r=".9" fill="currentColor" stroke="none"/>'
+  };
+
+  function tabIcon(name) {
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      TAB_ICONS[name] +
+      "</svg>"
+    );
+  }
+
+  function wrapCardRows() {
+    $$(".cards").forEach(function (section) {
+      if ($(".cards-track", section)) return;
+      var cards = $$(".card", section);
+      if (cards.length < 2) return;
+
+      var track = document.createElement("div");
+      track.className = "cards-track";
+      cards[0].before(track);
+      cards.forEach(function (card) {
+        track.appendChild(card);
+      });
+    });
+  }
+
+  function initMobileChrome() {
+    var header = $(".site-header");
+    if (!header) return;
+
+    var form = $(".search-box", header);
+    var searchInput = form ? $("input", form) : null;
+    var toggle = null;
+
+    if (form) {
+      toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "search-toggle";
+      toggle.setAttribute("aria-label", "打开全站搜索");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.innerHTML = tabIcon("search");
+      form.after(toggle);
+    }
+
+    var root = siteRoot();
+    var pathname = window.location.pathname;
+    var rootPath = root.pathname;
+    var relPath = pathname.indexOf(rootPath) === 0 ? pathname.slice(rootPath.length) : pathname;
+    var atHome = relPath === "" || relPath === "index.html";
+    var atLandscape = relPath.indexOf("landscape/") === 0 || relPath.indexOf("story/") === 0;
+    var atAbout = relPath.indexOf("about/") === 0;
+
+    function makeLink(href, label, icon, active) {
+      var link = document.createElement("a");
+      link.href = href;
+      link.innerHTML = tabIcon(icon) + "<span>" + label + "</span>";
+      if (active) link.setAttribute("aria-current", "page");
+      return link;
+    }
+
+    var tabbar = document.createElement("nav");
+    tabbar.className = "mobile-tabbar";
+    tabbar.setAttribute("aria-label", "移动端快捷导航");
+    tabbar.appendChild(makeLink(new URL("index.html", root).href, "首页", "home", atHome));
+    tabbar.appendChild(makeLink(new URL("landscape/index.html", root).href, "景观", "landscape", atLandscape));
+
+    var searchTab = document.createElement("button");
+    searchTab.type = "button";
+    searchTab.setAttribute("aria-label", "全站搜索");
+    searchTab.setAttribute("aria-expanded", "false");
+    searchTab.innerHTML = tabIcon("search") + "<span>搜索</span>";
+    tabbar.appendChild(searchTab);
+
+    tabbar.appendChild(makeLink(new URL("about/index.html", root).href, "关于", "about", atAbout));
+    document.body.appendChild(tabbar);
+
+    function setSearchOpen(open) {
+      if (!toggle || !form) return;
+      header.classList.toggle("is-search-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "收起全站搜索" : "打开全站搜索");
+      searchTab.classList.toggle("is-active", open);
+      searchTab.setAttribute("aria-expanded", String(open));
+      if (open && searchInput) searchInput.focus();
+    }
+
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        setSearchOpen(!header.classList.contains("is-search-open"));
+      });
+    }
+
+    searchTab.addEventListener("click", function () {
+      setSearchOpen(!header.classList.contains("is-search-open"));
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!header.classList.contains("is-search-open")) return;
+      if (header.contains(event.target) || tabbar.contains(event.target)) return;
+      setSearchOpen(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !header.classList.contains("is-search-open")) return;
+      if (searchInput && searchInput.value) return; // 先让搜索面板处理 Esc
+      setSearchOpen(false);
+      if (toggle) toggle.focus();
+    });
+
+    var mobileQuery = window.matchMedia("(max-width: 768px)");
+    function handleViewportChange() {
+      if (!mobileQuery.matches) setSearchOpen(false);
+    }
+    if (mobileQuery.addEventListener) mobileQuery.addEventListener("change", handleViewportChange);
+    else if (mobileQuery.addListener) mobileQuery.addListener(handleViewportChange);
+
+    wrapCardRows();
+  }
+
+  /* ============================================================
+   * Logo 链接：移动端回首页，桌面端回关于页
+   * ========================================================== */
+
+  function initLogoLink() {
+    var logo = $(".logo");
+    if (!logo) return;
+
+    var root = siteRoot();
+    var mobileQuery = window.matchMedia("(max-width: 768px)");
+
+    function apply() {
+      var mobile = mobileQuery.matches;
+      logo.setAttribute(
+        "href",
+        new URL(mobile ? "index.html" : "about/index.html", root).href
+      );
+      logo.setAttribute("aria-label", mobile ? "返回首页" : "关于我们");
+    }
+
+    apply();
+    if (mobileQuery.addEventListener) mobileQuery.addEventListener("change", apply);
+    else if (mobileQuery.addListener) mobileQuery.addListener(apply);
+  }
+
+  /* ============================================================
    * 启动
    * ========================================================== */
 
@@ -1135,6 +1335,8 @@
     initReveal();
     initGuideThumbs();
     initGuideAnchors();
+    initMobileChrome();
+    initLogoLink();
   }
 
   if (document.readyState === "loading") {

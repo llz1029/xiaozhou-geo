@@ -18,6 +18,10 @@
   var WIDTH = 1000;
   var TOTAL_WIDTH = 1172;
   var PAD = 40;
+  var canHover = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  var narrowViewport = !!(window.matchMedia && window.matchMedia("(max-width: 768px)").matches);
+  // 触屏或窄屏上光点按地图缩放后很小，放大命中区域保证可点按（约 44px）
+  var SPOT_HIT_RADIUS = canHover && !narrowViewport ? 15 : 32;
 
   /* ---------- 阿尔伯斯等积圆锥投影 ---------- */
   var D2R = Math.PI / 180;
@@ -43,7 +47,7 @@
     { id: "quanshuigou", name: "泉水沟火山", type: "火山", lon: 81.2, lat: 35.4, p: "新疆", dx: -11, dy: 4, anchor: "end",
       desc: "亚洲最高火山，黑色熔岩台地与高原湖泊嵌在昆仑山间。",
       href: "../story/quanshuigou/index.html" },
-    { id: "kunlun", name: "昆仑山", type: "山脉", lon: 85.2, lat: 36.1, p: "青海", dx: 11, dy: -4,
+    { id: "kunlun", name: "昆仑山", type: "山脉", lon: 94.0, lat: 35.7, p: "青海", dx: 11, dy: -4,
       desc: "西起帕米尔、东接川西，横亘五千余里的中央山脉，被称作“万山之祖”。",
       href: "../story/kunlun/index.html" },
     { id: "taklamakan", name: "环塔克拉玛干", type: "沙漠", lon: 83.6, lat: 39.8, p: "新疆", dx: 11, dy: 4,
@@ -189,6 +193,36 @@
       .join("");
   });
 
+  /** 用面积最大的环求多边形质心，作为省名浮标的落点 */
+  function ringAreaAndCentroid(pts) {
+    var area = 0;
+    var cx = 0;
+    var cy = 0;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      var p0 = pts[j];
+      var p1 = pts[i];
+      var cross = p0[0] * p1[1] - p1[0] * p0[1];
+      area += cross;
+      cx += (p0[0] + p1[0]) * cross;
+      cy += (p0[1] + p1[1]) * cross;
+    }
+    area *= 0.5;
+    if (!area) return null;
+    return { area: Math.abs(area), x: cx / (6 * area), y: cy / (6 * area) };
+  }
+
+  var PROVINCE_BY_NAME = {};
+  projected.forEach(function (province) {
+    var best = null;
+    province.rings.forEach(function (ring) {
+      if (ring.maxLat < 17.6) return;
+      var center = ringAreaAndCentroid(ring.pts.map(toPx));
+      if (center && (!best || center.area > best.area)) best = center;
+    });
+    province.anchor = best ? [best.x, best.y] : null;
+    PROVINCE_BY_NAME[province.name] = province;
+  });
+
   var dashPath = data.dash
     .map(function (ring) {
       return ringPath(
@@ -228,6 +262,12 @@
   var clip = el("clipPath", { id: "sea-inset-clip" });
   clip.appendChild(el("rect", { x: insetX, y: insetY, width: insetWidth, height: insetHeight, rx: 5 }));
   defs.appendChild(clip);
+
+  var activeFill = el("linearGradient", { id: "province-active", x1: "0", y1: "0", x2: "1", y2: "1" });
+  activeFill.appendChild(el("stop", { offset: "0%", "stop-color": "#c01414" }));
+  activeFill.appendChild(el("stop", { offset: "55%", "stop-color": "#8f1212" }));
+  activeFill.appendChild(el("stop", { offset: "100%", "stop-color": "#6a0606" }));
+  defs.appendChild(activeFill);
   svg.appendChild(defs);
 
   var provinceLayer = el("g", { "class": "map-provinces" });
@@ -253,8 +293,9 @@
       "aria-label": spot.name + "（" + spot.type + "）：" + spot.desc + " 打开专题",
       transform: "translate(" + px[0].toFixed(1) + " " + px[1].toFixed(1) + ")"
     });
-    link.appendChild(el("circle", { "class": "spot-hit", r: 15 }));
+    link.appendChild(el("circle", { "class": "spot-hit", r: SPOT_HIT_RADIUS }));
     link.appendChild(el("circle", { "class": "spot-halo", r: 9 }));
+    link.appendChild(el("circle", { "class": "spot-ring", r: 11 }));
     link.appendChild(el("circle", { "class": "spot-dot", r: 4.2 }));
     link.appendChild(
       el("text", {
@@ -326,7 +367,22 @@
   );
   svg.appendChild(inset);
 
+  /* 省名浮标：悬停省份时在该省质心处显示名称 */
+  var provinceTag = el("g", { "class": "province-tag", "aria-hidden": "true" });
+  var tagRect = el("rect", { rx: 4, height: 23, y: -11.5 });
+  var tagText = el("text", { y: 4.5, "text-anchor": "middle" });
+  provinceTag.appendChild(tagRect);
+  provinceTag.appendChild(tagText);
+  svg.appendChild(provinceTag);
+
   canvas.insertBefore(svg, canvas.firstChild);
+
+  // 窄屏地图超出容器宽度：默认横向居中，兼顾东西部景观
+  if (narrowViewport && canvas.scrollWidth > canvas.clientWidth) {
+    window.requestAnimationFrame(function () {
+      canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+    });
+  }
 
   /* ---------- 交互 ---------- */
   var infoEyebrow = info.querySelector(".map-info-eyebrow");
@@ -334,11 +390,31 @@
   var infoText = info.querySelector(".map-info-text");
   var infoLink = info.querySelector(".map-info-link");
 
+  // 触屏设备的提示文案：强调轻点与左右滑动
+  if (!canHover) {
+    var infoCount = info.querySelector(".map-info-count");
+    if (infoCount) infoCount.textContent = "左右滑动查看地图 · 轻点光点进入专题";
+    var lead = document.querySelector(".map-section .section-lead");
+    if (lead) {
+      lead.textContent =
+        "一张完整的中国地图，标注了站内 " + SPOTS.length +
+        " 处景观专题的地点。轻点光点可直接进入专题，轻点省份可在下方查看介绍；地图支持左右滑动。";
+    }
+    var more = document.querySelector(".map-section .section-more");
+    if (more) more.textContent = "滑动 / 轻点查看";
+  }
+
   function defaultInfo() {
     infoEyebrow.textContent = "景观导览";
-    infoTitle.textContent = "悬停地图，探索中国景观";
-    infoText.textContent =
-      "将鼠标移到地图上的光点或省份上（触屏可点按），其余区域会自动淡出，只留下所指之处的介绍；点击光点可进入对应专题。";
+    if (canHover) {
+      infoTitle.textContent = "悬停地图，探索中国景观";
+      infoText.textContent =
+        "将鼠标移到地图上的光点或省份上（触屏可点按），其余区域会自动淡出，只留下所指之处的介绍；点击光点可进入对应专题。";
+    } else {
+      infoTitle.textContent = "轻触地图，探索中国景观";
+      infoText.textContent =
+        "轻点光点可直接进入对应专题；轻点省份，下方会显示该省区的地貌介绍。地图可左右滑动，查看完整范围。";
+    }
     infoLink.hidden = true;
     infoLink.removeAttribute("href");
   }
@@ -355,10 +431,15 @@
       infoLink.hidden = true;
       infoLink.removeAttribute("href");
     }
+    // 轻量刷新动画，提示面板内容已随悬停位置更新
+    info.classList.remove("is-updated");
+    void info.offsetWidth;
+    info.classList.add("is-updated");
   }
 
   var provinceEls = Array.prototype.slice.call(svg.querySelectorAll(".map-provinces .province"));
   var spotEls = Array.prototype.slice.call(svg.querySelectorAll(".map-spots .spot"));
+  var activeKey = "";
 
   function clearState() {
     provinceEls.forEach(function (node) {
@@ -370,6 +451,8 @@
   }
 
   function focusProvince(name, full) {
+    if (activeKey === "p:" + name) return;
+    activeKey = "p:" + name;
     clearState();
     provinceEls.forEach(function (node) {
       var active = node.getAttribute("data-province") === name;
@@ -382,12 +465,30 @@
       node.classList.toggle("is-active", active);
       node.classList.toggle("is-dim", !active);
     });
+
+    var meta = PROVINCE_BY_NAME[name];
+    if (meta && meta.anchor) {
+      var width = Math.max(34, name.length * 13.5 + 20);
+      tagText.textContent = name;
+      tagRect.setAttribute("x", -width / 2);
+      tagRect.setAttribute("width", width);
+      provinceTag.setAttribute(
+        "transform",
+        "translate(" + meta.anchor[0].toFixed(1) + " " + meta.anchor[1].toFixed(1) + ")"
+      );
+      provinceTag.classList.add("is-on");
+    } else {
+      provinceTag.classList.remove("is-on");
+    }
+
     setInfo("省级行政区", full || name, PROVINCE_INFO[name] || "暂无该省区的地貌说明。", null);
   }
 
   function focusSpot(id) {
     var spot = SPOT_MAP[id];
-    if (!spot) return;
+    if (!spot || activeKey === "s:" + id) return;
+    activeKey = "s:" + id;
+    provinceTag.classList.remove("is-on");
     clearState();
     provinceEls.forEach(function (node) {
       var active = node.getAttribute("data-province") === spot.p;
@@ -406,11 +507,12 @@
   }
 
   function resetAll() {
+    activeKey = "";
+    provinceTag.classList.remove("is-on");
     clearState();
     defaultInfo();
   }
 
-  var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var resetTimer = 0;
 
   /** 取消待执行的复位（指针移回地图或信息面板时） */
@@ -421,13 +523,13 @@
     }
   }
 
-  /** 离开地图后快速复位；短暂缓冲用于把指针移到信息面板点击「阅读专题」 */
-  function scheduleReset() {
+  /** 离开地图或移到地图空白处后快速复位；短暂缓冲用于把指针移到信息面板点击「阅读专题」 */
+  function scheduleReset(delay) {
     cancelReset();
     resetTimer = window.setTimeout(function () {
       resetTimer = 0;
       resetAll();
-    }, 160);
+    }, typeof delay === "number" ? delay : 160);
   }
 
   if (canHover) {
@@ -441,7 +543,10 @@
       var province = event.target.closest ? event.target.closest(".map-provinces .province") : null;
       if (province) {
         focusProvince(province.getAttribute("data-province"));
+        return;
       }
+      // 移到海洋、国界外或南海诸岛小图等黑色空白区域：快速恢复原状
+      scheduleReset(90);
     });
 
     // 指针离开地图区域立即排队复位，不再等到离开整块卡片
@@ -459,6 +564,11 @@
       var province = event.target.closest ? event.target.closest(".map-provinces .province") : null;
       if (province) {
         focusProvince(province.getAttribute("data-province"));
+        // 介绍面板在地图下方，轻点省份后滚动到面板
+        window.setTimeout(function () {
+          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          info.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+        }, 80);
       } else {
         resetAll();
       }
