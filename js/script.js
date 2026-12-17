@@ -1,9 +1,9 @@
 /*!
  * 小洲地理 · 站点脚本
  * 结构：工具函数 → 图片懒加载 → 焦点轮播 → 全站搜索 → 图片灯箱
- *       → 阅读进度 → 主导航 → 滚动入场 → 图鉴缩略图 → 图鉴锚点
+ *       → 阅读进度 → 主导航 → 滚动入场 → 移动端 UI → Logo 链接
  * 说明：单文件、无依赖、纯原生实现，可直接以 file:// 打开运行。
- *      全站搜索数据来自 js/search-index.js（由 tools/build-search-index.js 生成）。
+ *      全站搜索数据来自 js/search-index.js（由 tools/build-meta.js 生成）。
  */
 (function () {
   "use strict";
@@ -80,10 +80,10 @@
    * 2. 图片懒加载与占位图
    * ========================================================== */
 
-  var IMAGE_SELECTOR = "img[data-src]:not([data-hold]), img[data-topic]:not([data-hold])";
-  var TOPIC_IMAGE_VERSION = "1795248935132";
+  var IMAGE_SELECTOR = "img[data-src], img[data-topic]";
+  // 静态资源版本号：HTML 里的 ?v= 与本文件共用，由 tools/bump-version.js 统一更新
+  var ASSET_VERSION = "20261217";
   var TOPIC_SIZE_SUFFIX = {
-    square: "",
     landscape_4_3: "4x3",
     landscape_16_9: "16x9"
   };
@@ -101,8 +101,8 @@
   /** 专题占位图地址：assets/topics/{topic}[-4x3|-16x9].jpg */
   function topicImageUrl(topic, size) {
     var base = new URL("assets/topics/", siteRoot()).href;
-    var suffix = TOPIC_SIZE_SUFFIX[size || "square"];
-    return base + topic + (suffix ? "-" + suffix : "") + ".jpg?v=" + TOPIC_IMAGE_VERSION;
+    var suffix = TOPIC_SIZE_SUFFIX[size];
+    return base + topic + (suffix ? "-" + suffix : "") + ".jpg?v=" + ASSET_VERSION;
   }
 
   function resolveImageSrc(img) {
@@ -324,7 +324,6 @@
     ".card",
     ".feature-text",
     ".rank-list li",
-    ".guide-item",
     ".about-intro",
     ".about-side",
     ".team-card",
@@ -455,7 +454,7 @@
       indexState = "loading";
 
       var script = document.createElement("script");
-      script.src = new URL("js/search-index.js?v=20261214", siteRoot()).href;
+      script.src = new URL("js/search-index.js?v=" + ASSET_VERSION, siteRoot()).href;
       script.onload = function () {
         corpus = buildCorpus();
         indexState = corpus.length ? "ready" : "failed";
@@ -784,9 +783,7 @@
    * ========================================================== */
 
   function initLightbox() {
-    var images = $$(
-      ".card img:not([data-hold]), .feature img:not([data-hold]), .article-body img:not([data-hold])"
-    ).filter(function (img) {
+    var images = $$(".card img, .feature img, .article-body img").filter(function (img) {
       return !img.closest("a");
     });
     if (!images.length) return;
@@ -940,8 +937,6 @@
     });
 
     update();
-    initNavState();
-    initNavToggle();
   }
 
   /* ============================================================
@@ -1067,105 +1062,7 @@
   }
 
   /* ============================================================
-   * 9. 景观图鉴缩略图
-   * ========================================================== */
-
-  function createThumbSkeleton() {
-    var skeleton = document.createElement("span");
-    skeleton.className = "guide-thumb guide-thumb--skeleton";
-    skeleton.setAttribute("aria-hidden", "true");
-    return skeleton;
-  }
-
-  function mountGuideThumb(item) {
-    var heading = $("h3", item);
-    var topic = item.dataset.topic;
-    if (!topic || $(".guide-thumb", item)) return;
-
-    var label = heading ? heading.textContent.trim() : topic;
-    var src = item.dataset.src || topicImageUrl(topic);
-    var skeleton = createThumbSkeleton();
-    var thumb = document.createElement("img");
-
-    thumb.className = "guide-thumb";
-    thumb.alt = label + "示意图";
-    thumb.width = 96;
-    thumb.height = 96;
-    thumb.loading = "lazy";
-    thumb.decoding = "async";
-    thumb.addEventListener("load", function () {
-      thumb.classList.add("guide-thumb--ready");
-      skeleton.remove();
-    });
-    thumb.addEventListener("error", function () {
-      if (thumb.dataset.failed) return;
-      thumb.dataset.failed = "1";
-      thumb.classList.add("guide-thumb--ready");
-      skeleton.remove();
-      thumb.src = PLACEHOLDER_IMAGE;
-    });
-    thumb.src = src;
-
-    item.prepend(skeleton, thumb);
-  }
-
-  function initGuideThumbs() {
-    var items = $$(".guide .guide-item");
-    if (!items.length) return;
-
-    if (!("IntersectionObserver" in window)) {
-      items.forEach(mountGuideThumb);
-      return;
-    }
-
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          mountGuideThumb(entry.target);
-          observer.unobserve(entry.target);
-        });
-      },
-      { rootMargin: "300px 0px" }
-    );
-    items.forEach(function (item) {
-      observer.observe(item);
-    });
-  }
-
-  /* ============================================================
-   * 10. 景观页分类锚点
-   * ========================================================== */
-
-  function initGuideAnchors() {
-    var HIGHLIGHT_MS = 1800;
-
-    function flash(element) {
-      element.classList.remove("is-target");
-      void element.offsetWidth;
-      element.classList.add("is-target");
-      window.setTimeout(function () {
-        element.classList.remove("is-target");
-      }, HIGHLIGHT_MS);
-    }
-
-    $$(".tag-item[data-topic]").forEach(function (tag) {
-      tag.addEventListener("click", function () {
-        var label = tag.textContent.trim();
-        var target = document.querySelector('.guide-item[data-topic="' + tag.dataset.topic + '"]');
-        if (!target) {
-          toast("图鉴中暂未收录「" + label + "」");
-          return;
-        }
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
-        flash(target);
-        toast("已定位到「" + label + "」");
-      });
-    });
-  }
-
-  /* ============================================================
-   * 11. 移动端 UI
+   * 9. 移动端 UI
    *     - 头部搜索展开按钮
    *     - 底部标签栏（首页 / 景观 / 搜索 / 关于）
    *     - 景观推荐卡片横向滑动容器
@@ -1332,9 +1229,9 @@
     initSearch();
     initLightbox();
     initReadingProgress();
+    initNavState();
+    initNavToggle();
     initReveal();
-    initGuideThumbs();
-    initGuideAnchors();
     initMobileChrome();
     initLogoLink();
   }

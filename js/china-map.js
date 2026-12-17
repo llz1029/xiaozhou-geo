@@ -149,7 +149,7 @@
       }
       return { pts: pts, maxLat: maxLat };
     });
-    projected.push({ name: province.n, full: province.f, rings: rings, d: "" });
+    projected.push({ name: province.n, rings: rings, d: "" });
   });
 
   var minX = Infinity;
@@ -450,7 +450,7 @@
     });
   }
 
-  function focusProvince(name, full) {
+  function focusProvince(name) {
     if (activeKey === "p:" + name) return;
     activeKey = "p:" + name;
     clearState();
@@ -481,7 +481,7 @@
       provinceTag.classList.remove("is-on");
     }
 
-    setInfo("省级行政区", full || name, PROVINCE_INFO[name] || "暂无该省区的地貌说明。", null);
+    setInfo("省级行政区", name, PROVINCE_INFO[name] || "暂无该省区的地貌说明。", null);
   }
 
   function focusSpot(id) {

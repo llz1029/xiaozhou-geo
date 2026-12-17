@@ -2,127 +2,127 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://www.xiaozhou.geo/</loc>
-        <lastmod>2026-11-22</lastmod>
+        <lastmod>2026-12-17</lastmod>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
         <loc>https://www.xiaozhou.geo/landscape/</loc>
-        <lastmod>2026-11-22</lastmod>
+        <lastmod>2026-12-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://www.xiaozhou.geo/about/</loc>
-        <lastmod>2026-11-22</lastmod>
+        <lastmod>2026-12-17</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.6</priority>
     </url>
     <url>
         <loc>https://www.xiaozhou.geo/story/331/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.7</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/pinglu/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.7</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/kunlun/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.7</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/quanshuigou/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.7</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/qiangtang/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/karakorum/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/tibet/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/huanghe/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/sichuan/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/taihang/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/sanjiangyuan/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/wuyuan/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/taklamakan/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/fuyuan/</loc>
-        <lastmod>2026-11-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.xiaozhou.geo/story/karst/</loc>
-        <lastmod>2026-11-22</lastmod>
+        <lastmod>2026-12-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
     <url>
         <loc>https://www.xiaozhou.geo/story/danxia/</loc>
-        <lastmod>2026-11-22</lastmod>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/fuyuan/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/huanghe/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/karakorum/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/karst/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/kunlun/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/pinglu/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/qiangtang/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/quanshuigou/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/sanjiangyuan/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/sichuan/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/taihang/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/taklamakan/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/tibet/</loc>
+        <lastmod>2026-12-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
     <url>
         <loc>https://www.xiaozhou.geo/story/water-town/</loc>
-        <lastmod>2026-11-22</lastmod>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://www.xiaozhou.geo/story/wuyuan/</loc>
+        <lastmod>2026-12-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
     <url>
         <loc>https://www.xiaozhou.geo/mobile/</loc>
-        <lastmod>2026-12-14</lastmod>
+        <lastmod>2026-12-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
