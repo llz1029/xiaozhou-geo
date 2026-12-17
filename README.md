@@ -1,7 +1,7 @@
 # 小洲地理（xiaozhou.geo）
 
 零构建、纯静态的中文地理内容站点：手写 HTML + 原生 JS/CSS，无框架、无打包器，可直接双击或用 `file://` 打开。
-`/mobile/` 下是独立 PWA 应用「山水行迹」的构建产物（源码在外部项目 `山水行迹-mobile`，不在本仓库）。
+`/mobile/` 下是独立 PWA 应用「山水行迹」的构建产物（源码在外部项目 `山水行迹-mobile`，不在本仓库；其命令、目录地图与数据契约见 [`../山水行迹-mobile/README.md`](../山水行迹-mobile/README.md)）。
 
 ## 目录地图
 
@@ -66,5 +66,6 @@ chmod +x .git/hooks/pre-commit
 
 ### 移动端（`/mobile/`）
 
+- 移动端的源码说明（命令、目录地图、路由与数据契约、样式分工、离线缓存）见 [`../山水行迹-mobile/README.md`](../山水行迹-mobile/README.md)。
 - `mobile/` 下全部文件（含 `mobile/sw.js`）都是外部项目「山水行迹-mobile」的构建产物：`sw.js` 里的 `VERSION` / `PRECOACH` 占位符由源项目 vite 插件在构建时替换。不要在本仓库手改 `mobile/sw.js`，改动会被下次同步覆盖；需要调整请改源项目后重新构建同步。
 - 移动端产物使用内容哈希文件名，不需要跑 `bump-version.js`。
