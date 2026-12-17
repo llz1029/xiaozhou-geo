@@ -1,0 +1,541 @@
+/* 首页：新闻条、焦点轮播与焦点列表、区块标题、最近浏览、地貌标签与分布 */
+
+/* ---------- 新闻条 ---------- */
+
+.news-ticker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 16px;
+  color: var(--white);
+  background: var(--primary-red);
+  overflow: hidden;
+}
+
+.ticker-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  background: var(--dark-red);
+  border-radius: 3px;
+}
+
+.ticker-track {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ticker-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ticker-item {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 86%;
+  height: 24px;
+  padding: 0 9px;
+  font-size: 12px;
+  color: var(--white);
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background var(--ease);
+}
+
+.ticker-item::after {
+  content: '›';
+  flex: none;
+  opacity: 0.8;
+}
+
+.ticker-item-name {
+  flex: none;
+  font-weight: 700;
+}
+
+.ticker-item-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.9;
+}
+
+.ticker-item:active {
+  background: rgba(0, 0, 0, 0.36);
+}
+
+.ticker-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: -8px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ticker-close .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.ticker-close:active {
+  color: var(--white);
+}
+
+/* ---------- 焦点轮播 ---------- */
+
+.hero {
+  position: relative;
+  height: 60svh;
+  min-height: 360px;
+  max-height: 500px;
+  overflow: hidden;
+  background: var(--light-gray);
+}
+
+.hero-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hero-track::-webkit-scrollbar,
+.chips::-webkit-scrollbar,
+.recent::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.25) 0%,
+    rgba(0, 0, 0, 0.12) 40%,
+    rgba(0, 0, 0, 0.82) 100%
+  );
+}
+
+.slide-more {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  color: var(--white);
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+}
+
+.hero-copy {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 26px;
+  z-index: 2;
+  color: var(--white);
+}
+
+.hero-kicker {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  background: var(--primary-red);
+  border-radius: 2px;
+}
+
+.hero-title {
+  font-size: clamp(26px, 8vw, 32px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+.hero-line {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  opacity: 0.92;
+}
+
+.hero-btn {
+  margin-top: 14px;
+}
+
+.confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--medium-gray);
+}
+
+.confirm-row .btn {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.carousel-dots {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: flex;
+}
+
+.carousel-dots button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.carousel-dots button::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transition:
+    background var(--ease),
+    transform var(--ease);
+}
+
+.carousel-dots button.is-active::before {
+  background: var(--white);
+  transform: scale(1.15);
+}
+
+/* ---------- 焦点列表 ---------- */
+
+.hero-list {
+  counter-reset: hero-focus;
+  background: var(--white);
+  border-top: 3px solid var(--primary-red);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+}
+
+.hero-list-title {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--white);
+  background: var(--black);
+}
+
+.hero-focus {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 12px 16px 12px 44px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--black);
+  border-bottom: 1px dashed var(--border-gray);
+  counter-increment: hero-focus;
+  transition:
+    background var(--ease),
+    color var(--ease),
+    padding-left var(--ease);
+}
+
+.hero-focus:last-child {
+  border-bottom: 0;
+}
+
+.hero-focus::before {
+  content: counter(hero-focus, decimal-leading-zero);
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  font-size: 12px;
+  color: #bbb;
+  transition: color var(--ease);
+}
+
+.hero-focus::after {
+  content: attr(data-sub);
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--medium-gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-focus.is-active {
+  color: var(--primary-red);
+  background: var(--red-50);
+  box-shadow: inset 3px 0 0 var(--primary-red);
+}
+
+.hero-focus.is-active::before {
+  color: var(--primary-red);
+}
+
+/* ---------- 区块 ---------- */
+
+.main {
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px);
+}
+
+.section {
+  margin-top: 34px;
+  padding: 0 16px;
+}
+
+.section-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 0 0 10px 12px;
+  border-bottom: 2px solid var(--black);
+}
+
+.section-title::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 4px;
+  height: 18px;
+  background: var(--primary-red);
+  transform: translateY(-60%);
+}
+
+.section-title h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--black);
+}
+
+.section-note {
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  color: var(--medium-gray);
+}
+
+.section-more {
+  padding: 10px 2px;
+  margin: -10px -2px;
+  font-size: 12.5px;
+  color: var(--medium-gray);
+  transition: color var(--ease);
+}
+
+.section-more:active {
+  color: var(--primary-red);
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---------- 最近浏览 ---------- */
+
+.recent {
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.recent-item {
+  flex: 0 0 96px;
+  text-align: left;
+  scroll-snap-align: start;
+}
+
+.recent-media {
+  display: block;
+  width: 96px;
+  height: 116px;
+  overflow: hidden;
+  background: var(--light-gray);
+  border-radius: 4px;
+}
+
+.recent-body {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.recent-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.recent-name {
+  display: block;
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--black);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-track {
+  display: block;
+  height: 3px;
+  margin-top: 6px;
+  background: #eee;
+}
+
+.recent-fill {
+  display: block;
+  height: 100%;
+  background: var(--primary-red);
+  transition: width 0.3s ease;
+}
+
+.recent-pct {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #999;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 地貌标签 ---------- */
+
+.tags {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tag-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 54px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark-gray);
+  background: var(--light-gray);
+  border-bottom: 2px solid transparent;
+  border-radius: 4px;
+  transition:
+    background var(--ease),
+    color var(--ease),
+    border-color var(--ease);
+}
+
+.tag-item small {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.tag-item:active {
+  color: var(--white);
+  background: var(--primary-red);
+  border-bottom-color: var(--dark-red);
+}
+
+/* ---------- 地貌分布统计 ---------- */
+
+.cat-stats {
+  list-style: none;
+  padding: 4px 0;
+}
+
+.cat-stats li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 12.5px;
+  color: var(--dark-gray);
+}
+
+.cat-stat-name {
+  font-weight: 600;
+}
+
+.cat-stat-track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  background: var(--light-gray);
+  border-radius: 999px;
+}
+
+.cat-stat-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-red), #e2543a);
+  border-radius: inherit;
+}
+
+.cat-stat-count {
+  font-size: 11.5px;
+  text-align: right;
+  color: var(--medium-gray);
+  font-variant-numeric: tabular-nums;
+}

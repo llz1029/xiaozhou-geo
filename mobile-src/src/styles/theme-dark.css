@@ -1,0 +1,86 @@
+/* 深色模式：全站配色的暗色覆盖，必须在所有组件样式之后加载 */
+
+/* ---------- 深色模式 ---------- */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --primary-red: #d63031;
+    --dark-red: #a31212;
+    --red-50: #2c0d0d;
+    --black: #f0f0f0;
+    --dark-gray: #d2d2d2;
+    --medium-gray: #a1a1a1;
+    --light-gray: #1e1e1e;
+    --border-gray: #2f2f2f;
+  }
+
+  body,
+  .app,
+  .site-header,
+  .hero-list,
+  .rows,
+  .chips,
+  .chip,
+  .card,
+  .search,
+  .search-box,
+  .sheet,
+  .btn-outline {
+    background: #121212;
+  }
+
+  .site-header,
+  .chips,
+  .search-top {
+    border-color: #232323;
+  }
+
+  .row {
+    border-bottom-color: #232323;
+  }
+
+  .tabbar,
+  .sheet-actions {
+    background: rgba(18, 18, 18, 0.97);
+    border-color: #232323;
+  }
+
+  .sheet-top.is-lifted .sheet-close,
+  .sheet-top.is-lifted .sheet-share {
+    color: #f0f0f0;
+    background: rgba(24, 24, 24, 0.94);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  }
+
+  .site-footer,
+  .hero-list-title {
+    background: #0b0b0b;
+  }
+
+  .section-title {
+    border-bottom-color: #3a3a3a;
+  }
+
+  .recent-track {
+    background: #2a2a2a;
+  }
+
+  .to-top {
+    background: rgba(24, 24, 24, 0.96);
+  }
+
+  .row-flag {
+    color: #ff8a80;
+  }
+
+  .img-pending {
+    background: linear-gradient(100deg, #1b1b1b 20%, #262626 40%, #1b1b1b 60%);
+    background-size: 240% 100%;
+  }
+
+  ::selection {
+    color: #f0f0f0;
+    background: #5a1a1a;
+  }
+}

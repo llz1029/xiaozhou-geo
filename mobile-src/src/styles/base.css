@@ -1,0 +1,160 @@
+/* 基础：设计变量、重置、图片加载状态、应用外壳（.app）与页面阅读进度条 */
+
+:root {
+  --primary-red: #c00000;
+  --dark-red: #900000;
+  --red-50: #fff0f0;
+  --black: #1a1a1a;
+  --dark-gray: #333333;
+  --medium-gray: #666666;
+  --light-gray: #f5f5f5;
+  --border-gray: #e0e0e0;
+  --white: #ffffff;
+  --rank-gold: #e74c3c;
+  --rank-silver: #e67e22;
+  --rank-bronze: #f1c40f;
+  --header-h: 56px;
+  --tabbar-h: 56px;
+  --ease: 0.3s ease;
+  --sans: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dark-gray);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  color: var(--black);
+  background: #ffd9d9;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--ease);
+}
+
+a:hover {
+  color: var(--primary-red);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-red);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.img-pending {
+  background: linear-gradient(100deg, #ececec 20%, #f7f7f7 40%, #ececec 60%);
+  background-size: 240% 100%;
+  animation: img-shimmer 1.3s linear infinite;
+  color: transparent;
+}
+
+.img-loaded {
+  background: var(--light-gray);
+  animation: img-fade-in 0.4s ease both;
+}
+
+.img-instant {
+  background: none;
+}
+
+.img-error {
+  background: var(--light-gray);
+  animation: none;
+}
+
+@keyframes img-shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+@keyframes img-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.app {
+  position: relative;
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100svh;
+  background: var(--white);
+}
+
+@media (min-width: 560px) {
+  .app {
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* ---------- 阅读进度 ---------- */
+
+.page-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  width: 100%;
+  max-width: 520px;
+  height: 3px;
+  margin: 0 auto;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.app.is-overlay .page-progress {
+  opacity: 0;
+}
+
+.page-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-red), #e2543a 65%, #f0a24a);
+  box-shadow: 0 0 8px rgba(192, 0, 0, 0.35);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 0.12s linear;
+}

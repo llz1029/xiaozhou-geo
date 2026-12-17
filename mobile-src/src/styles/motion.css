@@ -1,0 +1,130 @@
+/* 动效：首屏进入动效、板块切换视图过渡、弱动效偏好（深色模式见 theme-dark.css） */
+
+/* ---------- 进入网页动效（仅首次加载，切换板块不重播） ---------- */
+
+.app.is-entering .site-header {
+  animation: header-drop 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.app.is-entering .news-ticker,
+.app.is-entering .page-banner {
+  animation: fade-up 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.app.is-entering .page-banner h1 {
+  animation: banner-rise 0.7s 0.05s both;
+}
+
+.app.is-entering .page-banner p {
+  animation: banner-rise 0.7s 0.18s both;
+}
+
+.app.is-entering .hero-image.img-loaded {
+  animation: hero-zoom 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.app.is-entering .hero-copy > * {
+  animation: rise-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.app.is-entering .hero-copy > .hero-kicker {
+  animation-delay: 0.1s;
+}
+
+.app.is-entering .hero-copy > .hero-title {
+  animation-delay: 0.18s;
+}
+
+.app.is-entering .hero-copy > .hero-line {
+  animation-delay: 0.26s;
+}
+
+.app.is-entering .hero-copy > .hero-btn {
+  animation-delay: 0.34s;
+}
+
+.app.is-entering .carousel-dots {
+  animation: fade-up 0.6s ease 0.2s both;
+}
+
+.app.is-entering .hero-list {
+  animation: fade-up 0.5s ease 0.24s both;
+}
+
+.app.is-entering .section {
+  animation: fade-up 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.app.is-entering .section:nth-of-type(2) {
+  animation-delay: 0.06s;
+}
+
+.app.is-entering .section:nth-of-type(3) {
+  animation-delay: 0.12s;
+}
+
+.app.is-entering .section:nth-of-type(4) {
+  animation-delay: 0.18s;
+}
+
+@keyframes header-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+/* ---------- 板块切换淡入（浏览器原生视图过渡） ---------- */
+
+::view-transition-old(root) {
+  animation: none;
+  opacity: 1;
+}
+
+::view-transition-new(root) {
+  animation: tab-fade-in 0.6s cubic-bezier(0.33, 0, 0.2, 1) both;
+}
+
+@keyframes tab-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- 弱动效偏好 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+    opacity: 1;
+  }
+}

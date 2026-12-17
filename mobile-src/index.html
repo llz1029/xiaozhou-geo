@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5"
+    />
+    <meta name="theme-color" content="#c00000" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="山水行迹：记录中国的山、水与路。移动端摄影行迹册。" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>山水行迹 · 记录中国的山、水与路</title>
+    <style>
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #ffffff;
+        font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+        transition: opacity 0.36s ease, visibility 0.36s ease;
+      }
+
+      #boot.is-done {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      #boot .boot-mark {
+        display: grid;
+        place-items: center;
+        width: 54px;
+        height: 54px;
+        font-size: 25px;
+        font-weight: 700;
+        color: #ffffff;
+        background: #c00000;
+        border-radius: 6px;
+        animation: boot-pop 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+      }
+
+      #boot .boot-name {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        color: #1a1a1a;
+        animation: boot-fade 0.5s ease 0.08s both;
+      }
+
+      #boot .boot-sub {
+        margin-top: -8px;
+        font-size: 9px;
+        letter-spacing: 2px;
+        color: #999999;
+        animation: boot-fade 0.5s ease 0.14s both;
+      }
+
+      #boot .boot-bar {
+        width: 96px;
+        height: 2px;
+        margin-top: 4px;
+        overflow: hidden;
+        background: #eeeeee;
+        border-radius: 2px;
+      }
+
+      #boot .boot-bar i {
+        display: block;
+        width: 40%;
+        height: 100%;
+        background: #c00000;
+        animation: boot-slide 1s ease-in-out infinite;
+      }
+
+      @keyframes boot-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.86);
+        }
+      }
+
+      @keyframes boot-fade {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @keyframes boot-slide {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(250%);
+        }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        #boot {
+          background: #121212;
+        }
+
+        #boot .boot-name {
+          color: #f0f0f0;
+        }
+
+        #boot .boot-bar {
+          background: #2a2a2a;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #boot .boot-mark,
+        #boot .boot-name,
+        #boot .boot-sub,
+        #boot .boot-bar i {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot" role="status" aria-label="页面加载中">
+      <div class="boot-mark" aria-hidden="true">山</div>
+      <div class="boot-name">小洲地理 · 山水行迹</div>
+      <div class="boot-sub">XIAOZHOU GEOGRAPHY</div>
+      <div class="boot-bar" aria-hidden="true"><i></i></div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

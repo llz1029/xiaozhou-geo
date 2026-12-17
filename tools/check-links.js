@@ -15,7 +15,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const SKIP_DIRS = new Set([".git", ".tmp", ".screenshots", ".trae-html-share-packages", "node_modules"]);
+const SKIP_DIRS = new Set([".git", ".tmp", ".screenshots", ".trae-html-share-packages", "node_modules", "mobile-src"]);
 const ENTRY_FILES = [
   "index.html",
   "404.html",

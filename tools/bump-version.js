@@ -17,7 +17,7 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const SCRIPT_FILE = path.join(ROOT, "js", "script.js");
-const SKIP_DIRS = new Set([".git", ".tmp", ".screenshots", ".trae-html-share-packages", "node_modules"]);
+const SKIP_DIRS = new Set([".git", ".tmp", ".screenshots", ".trae-html-share-packages", "node_modules", "mobile-src"]);
 
 function walk(dir, filter, out) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
